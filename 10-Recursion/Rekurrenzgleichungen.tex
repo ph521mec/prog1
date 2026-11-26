@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper,fleqn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage[margin=2.5cm,hmargin=1.9cm]{geometry}
+\usepackage{titling}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{xcolor}
+\date{\today}
+\setlength{\droptitle}{-2cm}
+\title{Aufgabe 10: Rekurrenzgleichungen}
+\author{Philip Meckel}
+
+% Funktionsname in einer Gleichung: \fn{digitSum}(n)
+\newcommand{\fn}[1]{\operatorname{#1}}
+% Platzhalter für alles, was noch nicht eingetragen ist
+\newcommand{\offen}{\textcolor{gray}{\square}}
+
+% Ausrichtung: alle Gleichungen beginnen am linken Rand, die linke Seite steht
+% rechtsbündig in einer festen Breite, der Wert eines Falls ebenfalls in einer festen
+% Breite. So stehen im ganzen Dokument alle = und alle Bedingungen untereinander.
+\setlength{\mathindent}{0pt}
+\newlength{\linksbreite}\setlength{\linksbreite}{5.5cm}
+\newlength{\wertbreite}\setlength{\wertbreite}{6.8cm}
+\newcommand{\links}[1]{\makebox[\linksbreite][r]{$#1$}}
+\newenvironment{faelle}
+  {\renewcommand{\arraystretch}{1.45}%
+   \left\{\begin{array}{@{}>{$}p{\wertbreite}<{$}@{\enspace}l@{}}}
+  {\end{array}\right.}
+
+% Nummerierung ohne Überschriften: die Nummer der Teilaufgabe steht am linken Rand
+% in der Zeile der Gleichung.
+%   \teil{3a}{linke Seite}               -> "3a" am Rand
+%   \teil[LeetCode 50]{6a}{linke Seite}  -> "6a" mit grauem Zusatz
+% Folgezeilen derselben Teilaufgabe beginnen mit \links{linke Seite}.
+\newcommand{\teil}[3][]{%
+  \makebox[\linksbreite][s]{\textbf{#2}%
+    \if\relax\detokenize{#1}\relax\else\enspace{\small\textcolor{black!60}{#1}}\fi
+    \hfill$#3$}}
+% Jede Teilaufgabe steht in einem eigenen align*-Block (Seitenumbruch dazwischen möglich).
+% Höhen: Abstand zwischen zwei Teilaufgaben, zwischen den Zeilen einer Gleichung
+% und zwischen a) und b) derselben Teilaufgabe.
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{20pt}\setlength{\belowdisplayskip}{20pt}%
+  \setlength{\abovedisplayshortskip}{20pt}\setlength{\belowdisplayshortskip}{20pt}}
+\setlength{\jot}{8pt}
+\newcommand{\naechstes}{\\[22pt]}
+
+% Eine Gleichung mit Fallunterscheidung, links der Wert, rechts die Bedingung:
+%     \teil{1}{\fn{f}(n)} &= \begin{faelle}
+%       Wert              & Bedingung \\
+%       \dots \fn{f}(n-1) & Bedingung
+%     \end{faelle}
+%
+% Listen, eine Zeile je Muster:
+%     \teil{2}{\fn{f}(\text{Nil})} &= Wert \\
+%     \links{\fn{f}(h :: t)}       &= \dots \fn{f}(t)
+
+\begin{document}
+\maketitle
+
+\begin{align*}
+  \teil{1}{\fn{digitSum}(n)} &= \begin{faelle}
+    n & n < 10 \\
+    (n \bmod 10) + \fn{digitSum}(\lfloor \frac{n}{10} \rfloor) & n \ge 10
+  \end{faelle}
+\end{align*}
+
+\begin{align*}
+  \teil{2}{\fn{max}(h :: \text{Nil})} &= h \\
+  \links{\fn{max}(h :: t)} &= \begin{faelle}
+    h & h \ge \fn{max}(t) \\
+    \fn{max}(t) & h < \fn{max}(t)
+  \end{faelle} \quad (t \neq \text{Nil})
+\end{align*}
+
+\begin{align*}
+  \teil{3a}{\fn{power}(x, n)} &= \begin{faelle}
+    1 & n = 0 \\
+    \fn{power}(x, n - 1) \cdot x & n > 0
+  \end{faelle}
+  \naechstes
+  \teil{3b}{\fn{sumTo}(n)} &= \begin{faelle}
+    0 & n = 0 \\
+    \fn{sumTo}(n - 1) + n & n > 0
+  \end{faelle}
+\end{align*}
+
+\begin{align*}
+  \teil[endrekursiv]{4a}{\fn{sumTo}(n)} &= \fn{sumTo}'(n, 0) \\
+  \links{\fn{sumTo}'(n, acc)} &= \begin{faelle}
+    acc & n = 0 \\
+    \fn{sumTo}'(n - 1, acc + n) & n > 0
+  \end{faelle}
+  \naechstes
+  \teil[endrekursiv]{4b}{\fn{length}(xs)} &= \fn{length}'(xs, 0) \\
+  \links{\fn{length}'(\text{Nil}, acc)} &= acc \\
+  \links{\fn{length}'(h :: t, acc)} &= \fn{length}'(t, acc + 1)
+\end{align*}
+
+\begin{align*}
+  \teil{5a}{\fn{isPalindrome}(s_1 s_2 \dots s_n)} &= \begin{faelle}
+    \text{wahr} & n \le 1 \\
+    \text{falsch} & n > 1,\ s_1 \neq s_n \\
+    \fn{isPalindrome}(s_2 \dots s_{n-1}) & n > 1,\ s_1 = s_n
+  \end{faelle}
+  \naechstes
+  \teil{5b}{\fn{flatten}(\text{Nil})} &= \text{Nil} \\
+  \links{\fn{flatten}(h :: t)} &= h \mathbin{+\!\!+} \fn{flatten}(t)
+\end{align*}
+
+\begin{align*}
+  \teil[LeetCode 50]{6a}{\fn{myPow}(x, n)} &= \begin{faelle}
+    \dfrac{1}{\fn{myPow}(x, -n)} & n < 0 \\[6pt]
+    1 & n = 0 \\
+    \fn{myPow}(x, \frac{n}{2}) \cdot \fn{myPow}(x, \frac{n}{2}) & n > 0,\ n \text{ gerade} \\
+    x \cdot \fn{myPow}(x, n - 1) & n > 0,\ n \text{ ungerade}
+  \end{faelle}
+  \naechstes
+  \teil[LeetCode 70]{6b}{\fn{climbStairs}(n)} &= \begin{faelle}
+    1 & n = 1 \\
+    2 & n = 2 \\
+    \fn{climbStairs}(n - 1) + \fn{climbStairs}(n - 2) & n > 2
+  \end{faelle}
+  \naechstes
+  \teil[LeetCode 704]{6c}{\fn{search}(a, x)} &= \fn{search}'(0, |a| - 1) \\
+  \links{\fn{search}'(lo, hi)} &= \begin{faelle}
+    -1 & lo > hi \\
+    mid & a_{mid} = x \\
+    \fn{search}'(lo, mid - 1) & a_{mid} > x \\
+    \fn{search}'(mid + 1, hi) & a_{mid} < x
+  \end{faelle} \\
+  \links{mid} &= \lfloor \tfrac{lo + hi}{2} \rfloor
+  \naechstes
+  \teil[LeetCode 46]{6d}{\fn{permute}(h :: \text{Nil})} &= [\, h :: \text{Nil} \,] \\
+  \links{\fn{permute}(xs)} &= [\, x :: p \mid x \leftarrow xs,\ p \leftarrow \fn{permute}(xs \setminus x) \,]
+    \quad (|xs| > 1)
+\end{align*}
+
+\begin{align*}
+  \teil{7}{\fn{product}(\text{Nil})} &= 1 \\
+  \links{\fn{product}(h :: t)} &= \fn{product}(t) \cdot h
+\end{align*}
+
+\end{document}

@@ -12,5 +12,8 @@ target/
 .scala-build/
 project/metals.sbt
 
+# LaTeX Build-Ausgaben
+build/
+
 # Editor
 .vscode/
