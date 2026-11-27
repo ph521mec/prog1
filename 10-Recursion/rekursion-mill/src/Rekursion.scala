@@ -67,24 +67,67 @@ def flatten(xs: List[List[Int]]): List[Int] =
     case h :: t => h ++ flatten(t)
 
 // ---- 6a ---- LeetCode 50
-def myPow(x: Double, n: Int): Double = ???
+def myPow(x: Double, n: Int): Double =
+  def myPowInner(x: Double, n: Long): Double =
+    if (n < 0) 1 / myPowInner(x, -n)
+    else if (n == 0) 1
+    else if (n % 2 == 0)
+      val myPowHalved = myPowInner(x, n / 2)
+      myPowHalved * myPowHalved
+    else myPowInner(x, n - 1) * x
+  myPowInner(x, n)
 
 // ---- 6b ---- LeetCode 70
-def climbStairs(n: Int): Int = ???
+def climbStairs(n: Int): Int =
+  @tailrec
+  def climbStairsInner(n: Int, accnm2: Int, accnm1: Int): Int =
+    if (n == 1) then accnm2
+    else if (n == 2) then accnm1
+    else if (n > 2) then climbStairsInner(n - 1, accnm1, accnm2 + accnm1)
+    else throw new IllegalArgumentException("nicht für n < 1 definiert")
+  climbStairsInner(n, 1, 2)
 
 // ---- 6c ---- LeetCode 704
-def search(nums: Array[Int], target: Int): Int = ???
+def search(nums: Array[Int], target: Int): Int =
+  @tailrec
+  def searchInner(lo: Int, hi: Int): Int =
+    val mid = (lo + hi) / 2
+    if (lo > hi) -1
+    else if (nums(mid) == target) mid
+    else if (nums(mid) > target) searchInner(lo, mid - 1)
+    else searchInner(mid + 1, hi)
+  searchInner(0, nums.length - 1)
 
 // ---- 6d ---- LeetCode 46
-def permute(nums: Array[Int]): List[List[Int]] = ???
+def permute(nums: Array[Int]): List[List[Int]] =
+  val xs = nums.toList
+  def permuteInner(xs: List[Int]): List[List[Int]] =
+    xs match
+      case h :: Nil => List(h :: Nil)
+      case _ :: _   =>
+        for
+          x <- xs
+          p <- permuteInner(xs.patch(xs.indexOf(x), Nil, 1))
+        yield x :: p
+      case Nil => throw new IllegalArgumentException("nicht auf der leeren Liste definiert")
+  permuteInner(xs)
 
 // ---- 7 ---- product auf drei Arten
 
 // rekursiv mit match
-def product(xs: List[Int]): Int = ???
+def product(xs: List[Int]): Int =
+  xs match
+    case Nil    => 1
+    case h :: t => product(t) * h
 
 // endrekursiv mit @tailrec und Akkumulator
-def productTail(xs: List[Int]): Int = ???
+def productTail(xs: List[Int]): Int =
+  @tailrec
+  def productTailInner(xs: List[Int], acc: Int): Int =
+    xs match
+      case Nil    => acc
+      case h :: t => productTailInner(t, acc * h)
+  productTailInner(xs, 1)
 
 // mit foldLeft
-def productFold(xs: List[Int]): Int = ???
+def productFold(xs: List[Int]): Int = xs.foldLeft(1)(_ * _)
