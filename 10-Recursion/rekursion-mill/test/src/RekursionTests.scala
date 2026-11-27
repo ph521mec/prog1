@@ -2,8 +2,28 @@
 //
 // Eine Teilaufgabe testen:  ./mill test.testOnly Teil1Tests
 // Alles testen:             ./mill test
+//
+// Ausgabe:  +  bestanden    X  fehlgeschlagen    "skipped"  Funktion ist noch ein ???
 
-class Teil1Tests extends munit.FunSuite {
+// Tests zu Funktionen, die noch ein ??? sind, werden übersprungen statt als Fehler gezählt.
+trait OffeneUeberspringen extends munit.FunSuite {
+  // Ein ??? wirft NotImplementedError; im Test kommt er verpackt als "cause" an.
+  private def istOffen(e: Throwable): Boolean =
+    e.isInstanceOf[NotImplementedError] || e.getCause.isInstanceOf[NotImplementedError]
+
+  override def munitTestTransforms: List[TestTransform] =
+    super.munitTestTransforms :+ new TestTransform(
+      "offene Funktionen überspringen",
+      test =>
+        test.withBodyMap(
+          _.recover {
+            case e if istOffen(e) => assume(false, "noch nicht implementiert")
+          }(using munitExecutionContext)
+        )
+    )
+}
+
+class Teil1Tests extends munit.FunSuite with OffeneUeberspringen {
   test("digitSum Beispiel von der Folie") {
     assertEquals(digitSum(1234), 10)
   }
@@ -24,7 +44,7 @@ class Teil1Tests extends munit.FunSuite {
   }
 }
 
-class Teil2Tests extends munit.FunSuite {
+class Teil2Tests extends munit.FunSuite with OffeneUeberspringen {
   test("max ein Element") {
     assertEquals(max(List(3)), 3)
   }
@@ -48,7 +68,7 @@ class Teil2Tests extends munit.FunSuite {
   }
 }
 
-class Teil3Tests extends munit.FunSuite {
+class Teil3Tests extends munit.FunSuite with OffeneUeberspringen {
   test("power hoch 0") {
     assertEqualsDouble(power(2.0, 0), 1.0, 1e-9)
   }
@@ -84,7 +104,7 @@ class Teil3Tests extends munit.FunSuite {
 
 // Ob eine Funktion wirklich endrekursiv ist, prüft der Compiler über @tailrec.
 // Die Tests mit grossen Eingaben zeigen zusätzlich, dass der Stack nicht wächst.
-class Teil4Tests extends munit.FunSuite {
+class Teil4Tests extends munit.FunSuite with OffeneUeberspringen {
   test("sumToTail 0") {
     assertEquals(sumToTail(0), 0)
   }
@@ -118,7 +138,7 @@ class Teil4Tests extends munit.FunSuite {
   }
 }
 
-class Teil5Tests extends munit.FunSuite {
+class Teil5Tests extends munit.FunSuite with OffeneUeberspringen {
   test("isPalindrome leerer String") {
     assertEquals(isPalindrome(""), true)
   }
@@ -165,7 +185,7 @@ class Teil5Tests extends munit.FunSuite {
 }
 
 // Die Beispiele stammen aus den LeetCode-Aufgaben 50, 70, 704 und 46.
-class Teil6Tests extends munit.FunSuite {
+class Teil6Tests extends munit.FunSuite with OffeneUeberspringen {
   test("myPow 2 hoch 10") {
     assertEqualsDouble(myPow(2.0, 10), 1024.0, 1e-9)
   }
@@ -271,7 +291,7 @@ class Teil6Tests extends munit.FunSuite {
   }
 }
 
-class Teil7Tests extends munit.FunSuite {
+class Teil7Tests extends munit.FunSuite with OffeneUeberspringen {
   test("product leere Liste") {
     assertEquals(product(Nil), 1)
   }
