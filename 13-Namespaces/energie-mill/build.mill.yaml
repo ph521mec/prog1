@@ -1,0 +1,4 @@
+# build.mill.yaml – sources in src/
+extends: ScalaModule
+scalaVersion: 3.8.0
+mvnDeps: [org.typelevel::squants:1.8.3]
