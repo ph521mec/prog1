@@ -1,0 +1,7 @@
+# build.mill.yaml – sources in src/
+extends: ScalaModule
+scalaVersion: 3.8.0
+
+mvnDeps:
+  - com.typesafe.scala-logging::scala-logging:3.9.5
+  - ch.qos.logback:logback-classic:1.5.6

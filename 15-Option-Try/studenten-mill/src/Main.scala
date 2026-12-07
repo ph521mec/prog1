@@ -5,11 +5,11 @@ import scala.util.Success
 import scala.util.Failure
 import Console.RED
 import Console.RESET
+import java.io.File
 
 @main def main(): Unit =
-
   readConfig("students.csv") match
-    case Failure(e) => println(s"${RED}Datei nicht lesbar:${RESET} ${e.getMessage}")
+    case Failure(e)     => println(s"${RED}Datei nicht lesbar:${RESET} ${e.getMessage}")
     case Success(lines) => auswerten(lines)
 
 def auswerten(lines: List[String]): Unit =
@@ -19,8 +19,8 @@ def auswerten(lines: List[String]): Unit =
   val inputs = parsed.collect { case Success(in) => in }
 
   val ergebnisse = inputs.map(in => in -> StudentInput.toStudent(in))
-  val invalids = ergebnisse.collect { case (in, None) => in }
-  val studenten = ergebnisse.collect { case (_, Some(s)) => s }
+  val invalids   = ergebnisse.collect { case (in, None) => in }
+  val studenten  = ergebnisse.collect { case (_, Some(s)) => s }
 
   println("Fehlerhafte Zeilen:")
   fehler.foreach(println)
@@ -34,8 +34,7 @@ def readConfig(path: String): Try[List[String]] =
 
 def parseLine(line: String): Try[StudentInput] =
   val split = line.split(",")
-  if split.length == 3 then 
-    Success(StudentInput(split(0), split(1), split(2)))
+  if split.length == 3 then Success(StudentInput(split(0), split(1), split(2)))
   else
-    val n = if split.length == 1 then " " else "n" 
+    val n = if split.length == 1 then " " else "n"
     Failure(new IllegalArgumentException(s"Erwartet 3 Felder. gefunden wurde${n} ${split.length}: \"${line}\" "))
