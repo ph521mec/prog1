@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Lichtschwertarena",
+    "seats": 2
+  },
+  {
+    "name": "Halle der Macht",
+    "seats": 30
+  },
+  {
+    "name": "Podracer Trainingshalle",
+    "seats": 12
+  }
+]

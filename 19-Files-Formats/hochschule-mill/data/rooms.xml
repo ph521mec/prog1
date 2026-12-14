@@ -1,0 +1,14 @@
+<rooms>
+  <room>
+    <name>Lichtschwertarena</name>
+    <seats>2</seats>
+  </room>
+  <room>
+    <name>Halle der Macht</name>
+    <seats>30</seats>
+  </room>
+  <room>
+    <name>Podracer Trainingshalle</name>
+    <seats>12</seats>
+  </room>
+</rooms>
