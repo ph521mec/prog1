@@ -1,0 +1,9 @@
+# build.mill.yaml – sources in src/
+extends: ScalaModule
+scalaVersion: 3.8.0
+mainClass: hochschule.lecture20
+mvnDeps:
+  - com.lihaoyi::os-lib:0.11.8
+  - com.lihaoyi::upickle:4.4.3
+  - com.lihaoyi::scalasql:0.3.2
+  - org.xerial:sqlite-jdbc:3.53.4.0
