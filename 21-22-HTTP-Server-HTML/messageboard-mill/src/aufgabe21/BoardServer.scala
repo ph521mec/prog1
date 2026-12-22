@@ -14,6 +14,8 @@ object BoardServer extends cask.MainRoutes:
   override def host = "0.0.0.0"
   override def port = 8080
 
+  override def allRoutes = Seq(this, web.HochschulePages)
+
   val repo: HochschuleRepository = SqlRepository("jdbc:sqlite:hochschule.db")
   if repo.programs.isEmpty then SampleData.fill(repo, os.pwd / "data")
 
